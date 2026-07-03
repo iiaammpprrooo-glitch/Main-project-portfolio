@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Storage Login</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        .container { display: inline-block; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
+        input { display: block; margin: 10px auto; padding: 8px; width: 80%; }
+        button { padding: 8px 15px; margin: 5px; cursor: pointer; }
+        #message { margin-top: 15px; font-weight: bold; color: #333; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Login & Register</h2>
+        <input type="text" id="username" placeholder="Enter Username">
+        <input type="password" id="password" placeholder="Enter Password">
+        
+        <button onclick="register()">Register</button>
+        <button onclick="login()">Login</button>
+        
+        <p id="message"></p>
+    </div>
+
+    <script>
+        function register() {
+            let user = document.getElementById('username').value;
+            let pass = document.getElementById('password').value;
+            
+            if (user && pass) {
+                localStorage.setItem(user, pass); 
+                document.getElementById('message').innerText = "Registration successful!";
+            } else {
+                document.getElementById('message').innerText = "Please fill in both fields.";
+            }
+        }
+
+        function login() {
+            let user = document.getElementById('username').value;
+            let pass = document.getElementById('password').value;
+            let storedPass = localStorage.getItem(user); 
+            
+            if (storedPass && storedPass === pass) {
+                document.getElementById('message').innerText = "Login successful! Welcome back.";
+                document.getElementById('message').style.color = "green";
+            } else {
+                document.getElementById('message').innerText = "Invalid username or password.";
+                document.getElementById('message').style.color = "red";
+            }
+        }
+    </script>
+
+</body>
+</html>

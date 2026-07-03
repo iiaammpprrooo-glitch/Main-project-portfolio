@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Speed Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        .container { display: inline-block; padding: 20px; border: 1px solid #ccc; border-radius: 8px; max-width: 500px; background: #f9f9f9; }
+        #text-to-type { font-size: 1.2em; margin-bottom: 15px; font-weight: bold; color: #444; }
+        textarea { width: 100%; height: 80px; font-size: 1em; padding: 10px; margin-bottom: 10px; box-sizing: border-box; resize: none; }
+        button { padding: 8px 15px; cursor: pointer; font-size: 1em; }
+        .stats { margin-top: 15px; font-size: 1.1em; color: #333; }
+        #result { font-weight: bold; margin-top: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Typing Speed Test</h2>
+        <p id="text-to-type">The quick brown fox jumps over the lazy dog.</p>
+        
+        <textarea id="user-input" placeholder="Click 'Start' to begin typing..." disabled></textarea>
+        <br>
+        <button id="start-btn" onclick="startTest()">Start Test</button>
+        
+        <div class="stats">
+            <p>Time: <span id="time">0</span>s</p>
+            <p id="result"></p>
+        </div>
+    </div>
+
+    <script>
+        const textToType = document.getElementById("text-to-type").innerText;
+        const userInput = document.getElementById("user-input");
+        const timeDisplay = document.getElementById("time");
+        const resultDisplay = document.getElementById("result");
+        const startBtn = document.getElementById("start-btn");
+
+        let startTime;
+        let timerInterval;
+        let isRunning = false;
+
+        function startTest() {
+            userInput.disabled = false; 
+            userInput.value = "";
+            userInput.focus();
+            resultDisplay.innerText = "";
+            timeDisplay.innerText = "0";
+            startBtn.innerText = "Restart Test";
+            
+            clearInterval(timerInterval); 
+            startTime = new Date().getTime();
+            isRunning = true;
+
+            timerInterval = setInterval(() => {
+                let currentTime = new Date().getTime();
+                let timeElapsed = Math.floor((currentTime - startTime) / 1000);
+                timeDisplay.innerText = timeElapsed;
+            }, 1000);
+        }
+
+        userInput.addEventListener("input", function() {
+            if (!isRunning) return;
+            let typedText = userInput.value;
+
+            if (typedText === textToType) {
+                clearInterval(timerInterval); 
+                isRunning = false;
+                userInput.disabled = true;
+
+                let totalTimeSeconds = parseInt(timeDisplay.innerText);
+                let words = textToType.split(" ").length;
+                let wpm = Math.round((words / totalTimeSeconds) * 60);
+
+                resultDisplay.innerText = `Perfect! Your speed is ${wpm} WPM.`;
+                resultDisplay.style.color = "green";
+            }
+        });
+    </script>
+
+</body>
+</html>

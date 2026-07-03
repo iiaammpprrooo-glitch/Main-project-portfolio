@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saiyara - Music Player</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+        .player-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            width: 350px;
+            text-align: center;
+        }
+        .album-art {
+            width: 180px;
+            height: 180px;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 8px 25px rgba(255, 65, 108, 0.4);
+            font-size: 40px;
+            animation: pulse 3s infinite alternate;
+        }
+        h2 {
+            font-size: 22px;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+        p.movie-name {
+            font-size: 14px;
+            color: #b3c6cd;
+            margin-bottom: 25px;
+        }
+        .progress-container {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .time-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #b3c6cd;
+            margin-top: 5px;
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            height: 6px;
+            border-radius: 5px;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ff416c;
+            box-shadow: 0 0 8px #ff416c;
+            transition: transform 0.1s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.3);
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        .btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 10px 18px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            background: #ff416c;
+            box-shadow: 0 4px 15px rgba(255, 65, 108, 0.4);
+        }
+        .btn-play {
+            font-weight: bold;
+            font-size: 18px;
+            padding: 12px 24px;
+            background: #ff416c;
+        }
+        .btn-play:hover {
+            background: #ff4b2b;
+        }
+        .volume-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 12px;
+            color: #b3c6cd;
+        }
+        .volume-container input {
+            width: 40%;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.03); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="player-card">
+        <div class="album-art">🎵</div>
+        <h2>Saiyara</h2>
+        <p class="movie-name">Ek Tha Tiger</p>
+
+        <div class="progress-container">
+            <input type="range" id="progressBar" min="0" max="100" value="0">
+            <div class="time-labels">
+                <span id="currentTime">0:00</span>
+                <span id="durationTime">0:00</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="stopBtn">Stop</button>
+            <button class="btn btn-play" id="playPauseBtn">Play</button>
+        </div>
+
+        <div class="volume-container">
+            <span>Vol</span>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.5">
+        </div>
+    </div>
+
+    <script>
+        // 1. Audio Setup
+        // Note: Place your downloaded 'saiyara.mp3' file in the same folder as this file.
+        // A placeholder instrument track is used below so the code immediately executes.
+        const songPath = 'saiyara.mp3'; 
+        const backupPath = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+
+        const audio = new Audio(songPath);
+        audio.volume = 0.5;
+
+        // Fallback rule if local file is missing during your quick test
+        audio.addEventListener('error', () => {
+            if (audio.src.includes(songPath)) {
+                console.warn("Local 'saiyara.mp3' not found. Falling back to default testing stream.");
+                audio.src = backupPath;
+            }
+        });
+
+        // 2. DOM Elements
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const progressBar = document.getElementById('progressBar');
+        const currentTimeLabel = document.getElementById('currentTime');
+        const durationTimeLabel = document.getElementById('durationTime');
+        const volumeSlider = document.getElementById('volumeSlider');
+
+        let isPlaying = false;
+
+        // 3. Audio Logic Controls
+        function togglePlay() {
+            if (isPlaying) {
+                audio.pause();
+                playPauseBtn.innerText = 'Play';
+            } else {
+                audio.play().catch(err => console.log("Audio playback interaction handler: ", err));
+                playPauseBtn.innerText = 'Pause';
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function stopAudio() {
+            audio.pause();
+            audio.currentTime = 0;
+            isPlaying = false;
+            playPauseBtn.innerText = 'Play';
+            progressBar.value = 0;
+            currentTimeLabel.innerText = '0:00';
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return '0:00';
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+
+        // 4. Event Hookups
+        playPauseBtn.addEventListener('click', togglePlay);
+        stopBtn.addEventListener('click', stopAudio);
+
+        audio.addEventListener('loadedmetadata', () => {
+            durationTimeLabel.innerText = formatTime(audio.duration);
+        });
+
+        audio.addEventListener('timeupdate', () => {
+            if (!isNaN(audio.duration)) {
+                const progressPercentage = (audio.currentTime / audio.duration) * 100;
+                progressBar.value = progressPercentage;
+                currentTimeLabel.innerText = formatTime(audio.currentTime);
+            }
+        });
+
+        progressBar.addEventListener('input', () => {
+            if (!isNaN(audio.duration)) {
+                const seekTime = (progressBar.value / 100) * audio.duration;
+                audio.currentTime = seekTime;
+            }
+        });
+
+        volumeSlider.addEventListener('input', (e) => {
+            audio.volume = e.target.value;
+        });
+
+        audio.addEventListener('ended', () => {
+            stopAudio();
+        });
+    </script>
+</body>
+</html>

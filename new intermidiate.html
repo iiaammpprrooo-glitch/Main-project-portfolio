@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Audio Object Player</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #1e1e1e;
+            color: white;
+        }
+        .player-container {
+            background: #2a2a2a;
+            padding: 20px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            text-align: center;
+            width: 300px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .controls {
+            margin-top: 15px;
+        }
+        .slider-container {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        input[type="range"] {
+            width: 70%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="player-container">
+        <h2>Music Player</h2>
+        <p id="status-text">Ready to play</p>
+        
+        <div class="controls">
+            <button id="playBtn">Play</button>
+            <button id="pauseBtn">Pause</button>
+            <button id="stopBtn">Stop</button>
+        </div>
+
+        <div class="slider-container">
+            <label for="volumeSlider">Volume:</label>
+            <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="0.5">
+        </div>
+    </div>
+
+    <script>
+        const myAudio = new Audio('https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'); 
+        
+        myAudio.volume = 0.5;
+
+        const playBtn = document.getElementById('playBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const volumeSlider = document.getElementById('volumeSlider');
+        const statusText = document.getElementById('status-text');
+
+        playBtn.addEventListener('click', () => {
+            myAudio.play();
+            statusText.innerText = "Playing...";
+        });
+
+        pauseBtn.addEventListener('click', () => {
+            myAudio.pause();
+            statusText.innerText = "Paused";
+        });
+
+        stopBtn.addEventListener('click', () => {
+            myAudio.pause();
+            myAudio.currentTime = 0; 
+            statusText.innerText = "Stopped";
+        });
+
+        volumeSlider.addEventListener('input', (event) => {
+            myAudio.volume = event.target.value;
+        });
+
+        myAudio.addEventListener('ended', () => {
+            statusText.innerText = "Track ended";
+            myAudio.currentTime = 0;
+        });
+    </script>
+
+</body>
+</html>
